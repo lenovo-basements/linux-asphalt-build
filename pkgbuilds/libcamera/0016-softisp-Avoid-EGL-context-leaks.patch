@@ -1,0 +1,107 @@
+From 527f058c082e4bd5d38a66af599f0dc67014f022 Mon Sep 17 00:00:00 2001
+From: lolipuru <banstellazz@gmail.com>
+Date: Tue, 1 Dec 2026 05:06:47 +0700
+Subject: [PATCH] softisp: Avoid EGL context leaks
+
+DebayerEGL::start() initializes a fresh EGLContext via
+eGL::initEGLContext(), while DebayerEGL::stop() deletes the textures,
+FBOs and shader programs without tearing down the EGLContext itself.
+Because the DebayerEGL instance persists across camera start/stop
+cycles for the lifetime of the Camera (e.g. inside wireplumber), every
+capture session leaks an entire Mesa EGLContext and its underlying DRM
+GEM buffer pool.
+
+Add eGL::resetEGLContext() to unbind and destroy any active context (and
+surface), call it at the end of DebayerEGL::stop() after releasing GL
+resources, and also clean up on shader init failure or re-init.
+
+Assisted-by: LLM
+---
+ include/libcamera/internal/egl.h           |  1 +
+ src/libcamera/egl.cpp                      | 24 ++++++++++++++++++++++
+ src/libcamera/software_isp/debayer_egl.cpp |  7 ++++++-
+ 3 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/include/libcamera/internal/egl.h b/include/libcamera/internal/egl.h
+index 1e31d490..15c0cde2 100644
+--- a/include/libcamera/internal/egl.h
++++ b/include/libcamera/internal/egl.h
+@@ -103,6 +103,7 @@ public:
+ 	~eGL();
+ 
+ 	int initEGLContext();
++	void resetEGLContext();
+ 	static bool isAvailable();
+ 
+ 	int createInputDMABufTexture2D(eGLImage &eglImage, int fd);
+diff --git a/src/libcamera/egl.cpp b/src/libcamera/egl.cpp
+index 7ec7a654..56df491a 100644
+--- a/src/libcamera/egl.cpp
++++ b/src/libcamera/egl.cpp
+@@ -403,6 +403,9 @@ int eGL::initEGLContext()
+ 	EGLint numConfigs;
+ 	EGLConfig config;
+ 
++	if (context_ != EGL_NO_CONTEXT)
++		resetEGLContext();
++
+ 	display_ = probeDisplay();
+ 	if (display_ == EGL_NO_DISPLAY) {
+ 		LOG(eGL, Error) << "Unable to probe display";
+@@ -462,6 +465,27 @@ fail:
+ 	return -ENODEV;
+ }
+ 
++/**
++ * \brief Unbind and destroy the current EGL context
++ *
++ * Releases the thread's current EGL context binding and destroys the
++ * underlying context and surface if allocated.
++ */
++void eGL::resetEGLContext()
++{
++	if (context_ != EGL_NO_CONTEXT) {
++		ASSERT(tid_ == Thread::currentId());
++		eglMakeCurrent(display_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
++		eglDestroyContext(display_, context_);
++		context_ = EGL_NO_CONTEXT;
++	}
++
++	if (surface_ != EGL_NO_SURFACE) {
++		eglDestroySurface(display_, surface_);
++		surface_ = EGL_NO_SURFACE;
++	}
++}
++
+ /**
+  * \brief Make the EGL context current for the calling thread
+  *
+diff --git a/src/libcamera/software_isp/debayer_egl.cpp b/src/libcamera/software_isp/debayer_egl.cpp
+index bef2a6f6..014590e0 100644
+--- a/src/libcamera/software_isp/debayer_egl.cpp
++++ b/src/libcamera/software_isp/debayer_egl.cpp
+@@ -847,8 +847,10 @@ int DebayerEGL::start()
+ 
+ 	LOG(Debayer, Debug) << "Available fragment shader texture units " << maxTextureImageUnits;
+ 
+-	if (initBayerShaders(inputPixelFormat_, outputPixelFormat_))
++	if (initBayerShaders(inputPixelFormat_, outputPixelFormat_)) {
++		egl_.resetEGLContext();
+ 		return -EINVAL;
++	}
+ 
+ 	return 0;
+ }
+@@ -874,6 +876,9 @@ void DebayerEGL::stop()
+ 
+ 	if (programId_)
+ 		glDeleteProgram(programId_);
++	programId_ = 0;
++
++	egl_.resetEGLContext();
+ }
+ 
+ SizeRange DebayerEGL::sizes(PixelFormat inputFormat, const Size &inputSize)
+-- 
+2.56.1
+
