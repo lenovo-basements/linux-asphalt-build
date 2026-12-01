@@ -19,6 +19,10 @@
 // CWLSurfaceResource::client). A finger landing in that gap is dropped here,
 // before Hyprland picks a target; the touch-up of a dropped touch-down is
 // harmless (no touch focus).
+// Also suppress synthetic pointer motion emitted by CInputManager::simulateMouseMovement()
+// (such as CSubsurface::onUnmap() hiding Chromium's TouchSelectionMenuViews bubble)
+// while touch is the active input mode, so Chromium's touch-selection handles
+// keep dragging instead of being cancelled by fake kMouseMoved events.
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/managers/SeatManager.hpp>
@@ -35,8 +39,15 @@
 #include <stdexcept>
 #include <string>
 
+#define private public
+#include <hyprland/src/managers/input/InputManager.hpp>
+#undef private
+
+#include <hyprland/src/layout/LayoutManager.hpp>
+#include <hyprland/src/layout/supplementary/DragController.hpp>
+
 namespace {
-    CHyprSignalListener g_touchDown, g_mouseButton, g_layerOpened;
+    CHyprSignalListener g_touchDown, g_mouseButton, g_mouseMove, g_layerOpened;
 
     // "osk" is the layer namespace on-screen keyboards use (squeekboard's);
     // give a custom keyboard the same namespace to be covered.
@@ -105,11 +116,27 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
         joinGrabAll();
     });
     g_mouseButton = events.input.mouse.button.listen([](const auto&, auto&) { joinGrabAll(); });
-    return {"osk-popup", "Keep popups open while the on-screen keyboard is used; drop touches during unlock", "asphalt", "2"};
+    g_mouseMove   = events.input.mouse.move.listen([](const Vector2D& pos, Event::SCallbackInfo& info) {
+        if (!g_pInputManager || !g_layoutManager)
+            return;
+        if (!g_pInputManager->m_lastInputTouch || g_pInputManager->m_lastInputMouse)
+            return;
+        if (g_layoutManager->dragController() && g_layoutManager->dragController()->target())
+            return;
+        if (pos - g_pInputManager->m_lastCursorPosFloored == Vector2D{1, 1} &&
+            g_pInputManager->m_touchData.lastTouchPos.floor() == pos) {
+            g_pInputManager->m_lastCursorPosFloored = pos;
+            info.cancelled                          = true;
+        }
+    });
+    return {"osk-popup",
+            "Keep popups open during OSK input, drop unlock touches, and suppress touch-mode synthetic mouse motion",
+            "asphalt", "3"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
     g_layerOpened.reset();
     g_touchDown.reset();
     g_mouseButton.reset();
+    g_mouseMove.reset();
 }

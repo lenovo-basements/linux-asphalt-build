@@ -6,7 +6,7 @@
 # against, so it depends on that exact version: rebuild with Hyprland.
 pkgname=hypr-osk-popup
 pkgver=3
-pkgrel=3
+pkgrel=4
 pkgdesc="Hyprland plugin: keep popups open while the on-screen keyboard is used"
 arch=(aarch64)
 license=(GPL-2.0-or-later)
