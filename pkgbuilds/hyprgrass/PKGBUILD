@@ -8,7 +8,7 @@
 # that a plugin matches the running Hyprland before loading it.
 pkgname=hyprgrass
 pkgver=0.8.2.r0.g8ca1af7
-pkgrel=1
+pkgrel=2
 _commit=8ca1af717d5b4ea1215a781df52bcef02d7b15e6
 pkgdesc="Hyprland plugin for touch gestures"
 arch=(aarch64)
@@ -17,14 +17,16 @@ license=(BSD-3-Clause)
 makedepends=(git meson ninja cmake doctest glm hyprland pkgconf)
 source=("git+$url.git#commit=$_commit"
         "git+https://github.com/WayfireWM/wf-touch.git"
-        abi-hash.cpp)
-sha256sums=(SKIP SKIP SKIP)
+        abi-hash.cpp
+        touch-refocus-no-pointer.patch)
+sha256sums=(SKIP SKIP SKIP SKIP)
 
 prepare() {
   cd hyprgrass
   git submodule init
   git config submodule.subprojects/wf-touch.url "$srcdir/wf-touch"
   git -c protocol.file.allow=always submodule update
+  patch -Np1 -i "$srcdir/touch-refocus-no-pointer.patch"
 }
 
 build() {

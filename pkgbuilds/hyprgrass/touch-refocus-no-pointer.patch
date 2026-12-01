@@ -1,0 +1,22 @@
+--- a/src/GestureManager.cpp
++++ b/src/GestureManager.cpp
+@@ -592,13 +592,12 @@ bool GestureManager::onTouchDown(ITouch::SDownEvent ev) {
+     const auto& monitorSize = this->m_lastTouchedMonitor->m_size;
+     this->m_monitorArea     = SMonitorArea{monitorPos.x, monitorPos.y, monitorSize.x, monitorSize.y};
+ 
+-    Pointer::pointerController()->warpTo(
+-        Vector2D{
+-            monitorPos.x + ev.pos.x * monitorSize.x,
+-            monitorPos.y + ev.pos.y * monitorSize.y,
+-        }
+-    );
++    const Vector2D touchPos{
++        monitorPos.x + ev.pos.x * monitorSize.x,
++        monitorPos.y + ev.pos.y * monitorSize.y,
++    };
++    Pointer::pointerController()->warpTo(touchPos);
+ 
+-    g_pInputManager->refocus();
++    g_pInputManager->refocus(touchPos);
+ 
+     if (this->m_sGestureState.fingers.size() == 0) {
