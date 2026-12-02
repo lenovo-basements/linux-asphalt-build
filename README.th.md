@@ -11,11 +11,11 @@
 
 ---
 
-## Descriptions
+## รายละเอียด
 สคริปต์ กับ rootfs สำหรับ **Arch Linux ARM** บน
 **Lenovo Legion Y700 (2023) / NEC LAVIE Tab T9** — โมเดล `TB320FC / TAB09/Q01`, โค้ดเนม `asphalt`.
 
-## Disclaimer
+## คำเตือน
 - โปรเจคนี้ใช้เคอร์เนลจาก [torvalds/linux](https://github.com/torvalds/linux). ไม่ต้องไปคาดหวังว่ามันจะเสถียร เพราะมันมีสิทธิ์ปังปินาศตอนไหนก็ได้ แล้วแต่ว่า merge มันจะเยอะขนาดไหน, merge ภายใน 24 ชั่วโมงหลังจาก linus ปล่อย version ใหม่
 - บอกก่อนว่า กู **ไม่** รับผิดชอบอะไรทั้งนั้นถ้าหากอยู่ดีๆแท็บเล็ตมันจะมีปัญหา กล้องใช้ไม่ได้ คุยกับหัวหน้าไม่ได้ ถ้าโดนไล่ออกแล้วมาโทษกู กูจะขำกลิ้งให้ดู
 - rootfs อันนั้นมีแค่ส่วนที่จำเป็นเท่านั้น หาวิธี compile dependencies เอาเอง
@@ -24,16 +24,18 @@
 - จำไว้ว่า rootfs นี้ทำมาเป็นแค่ฐาน เอาแค่ core ฟังก์ชั่นหลักให้มันแข็งแรงพอที่คนอื่นจะเอาไปทำเชี่ยอะไรก็ได้
 - ไม่มี prebuilt images นะบอกก่อน จัดการ filesystem กันเอง, เลือกเองว่าจะใช้ fastboot flash slot ไหน
 
-## Resources
+## เนื้อหา
 
-- [Kernel source](https://github.com/lenovo-basements/lenovo-sm8475-mainline)
+- [Kernel source๖](https://github.com/lenovo-basements/lenovo-sm8475-mainline)
 - [Firmware repo](https://github.com/lenovo-basements/asphalt-firmware)
 - [What’s working](#whats-working)
 - [Build instructions](scripts/README.md) (ไม่มีภาษาไทย ขี้เกียจเขียน)
 - [Relock bootloader](#relock-bootloader)
 - <a href="/docs/camera.th.md">แชท อยากระบายเรื่องกล้องรุ่นนี้ว่ะ</a>
 
-## What’s working
+## What’s working 
+
+(อะไรใช้ได้บ้าง)
 
 | Component | Notes |
 | --- | --- |
@@ -54,20 +56,20 @@
 | **Suspend** | ได้หมดทั้งปล่อยให้หลับเอง กับใช้ปุ่มให้มันหลับ. s2idle / deep อยากได้แบบไหนไปเลือกเอาเอง (ปล่อยยิงยาว 5 ชั่วโมงได้ `apss`: 100%, `aosd`/`cxsd`/`ddr`: 99.9%, `adsp`: 100%, `slpi`/`slpi_island`: 100% กับ `cdsp`: 100%, กินแบตราวๆ `0.19%/hr` (หรือ `< 8.2 mA` ในแบตที่ชาร์จที่ `4341 mAh`) โดยประมาณ, ตัวเลขนี้ใช้เพื่อการโฆษณาเท่านั้น.) |
 | **ระบบชาร์จ** | Bypass charging ใช้ได้ แต่ไม่ 100% เท่ารอมศูนย์ (`pmic-glink` พอร์ตจาก SM8550, กับใช้โค้ด Lenovo จากเคอร์เนล NEC) |
 | **ระบบความร้อน** | ใช้ได้ เล่นเกมได้อยู่ มี power profiles แถมไปให้, ADC thermistor มี 8 ตัว ใส่มาให้แล้วเอาไว้เช็คความร้อนต่อจุด (`pmk8350_die_temp`, `pm8350_die_temp`, `pm8350_msm_therm`, `pm8350_cam_flash_therm`, `pm8350_hot_pocket_therm`, `pm8350_wide_rfc_therm`, `pm8350_chg_therm2`, `pm8350_usb1_conn_ts_ntc`,) ถามว่าแม่นมั้ย มันก็พอวัดเบื้องต้นได้อะ (อย่าง `pm8350_chg_therm2` ใน mainline มัน 38.3 °C ต่างจาก zui ที่บอกราวๆ 37.8 °C เพราะงั้นไว้เช็คเบื้องต้นดีกว่า) |
-| **Stylus** | AP500U / AP501U (Picasso). ใส่มาแล้ว เบื้องต้นใส่มาแล้ว แต่ถ้าอยากได้ของดี เชิญ [asphalt-pen-service](https://github.com/lenovo-basements/asphalt-pen-service) เทสเคลียร์แมพ 7 ดาวใน osu!lazer |
+| **สไตลัส** | AP500U / AP501U (Picasso). ใส่มาแล้ว เบื้องต้นใส่มาแล้ว แต่ถ้าอยากได้ของดี เชิญ [asphalt-pen-service](https://github.com/lenovo-basements/asphalt-pen-service) เทสเคลียร์แมพ 7 ดาวใน osu!lazer |
 | **Gestures** | ใส่มาหมดละ ทั้ง `DT2W`, `pen_mode`, `game_mode`, `panel orientation` |
 
-## What doesn’t work / TO-DO
+## อะไรที่แม่งพังเหมือนอนาคตบ้าง
 
 | Component | Notes |
 | --- | --- |
 | **HDR** | จอนอกที่มีไม่รับ HDR (DHI-PM19-S201S) จอในใช้ได้หมด แต่ต้องใช้ dummy EDID เท่านั้น |
 | **AV1** | ไปด่า qcom ว่าทำไมมึงไม่ใส่ hardware acceleration มาให้ เพราะงั้นอย่าหาเปิด AV1 เด็ดขาด |
-| **Modem** | แท็บเล็ตนี้มันไม่มีโมเด็ม เปิดยังไงมันก็ไม่มา เหมือนแฟนเก่าที่จากไป. |
+| **โมเด็ม** | แท็บเล็ตนี้มันไม่มีโมเด็ม เปิดยังไงมันก็ไม่มา เหมือนแฟนเก่าที่จากไป. |
 | **GPS** | แท็บเล็ตนี้ไม่มี GPS ถ้าจะเดินป่าแนะนำให้ใช้มือถือ ไม่ก็เข็มทิศ. |
 | **NFC** | แท็บเล็ตมันไม่มี NFC ว้อย ไม่ต้องเอาไปแตะ true wallet ที่เซเว่น |
 
-## Technical notes
+## รายละเอียดทางเทคนิค
 | Component | Notes |
 | --- | --- |
 | **WIFI** | ath11k เจอปัญหา D3cold พัง แล้วเป็นแค่กับ lenovo ด้วยนะ ไปอ่านเอาใน [Reference](https://lore-kernel.gnuweeb.org/ath11k/0fbb0b6e-c849-4e26-9c46-2ac4986f6b52@hauke-m.de/t/) เพราะรายละเอียดมันหนามาก (firmware มันรีโหลดเองตลอด อย่าไปคิดไรเยอะ)|
@@ -75,20 +77,20 @@
 | **Persist** | ถ้าจะบู๊ต mainline linux persist ต้องไม่พัง **ห้าม** บู๊ต rootfs เด็ดขาดถ้า persist พัง, ถ้าเกิดอยู่ในรอมศูนย์ **สำรอง** persist ก่อน, ถ้าพัง **มึงไม่สามารถยืม persist จากคนอื่นได้** (คือจะบู๊ตก็ได้ แต่ถ้ามีปัญหาคือมา ไม่รับประกันเรื่องความเสถียร, และไม่รับ issues tracking นะ) |
 | **Waydroid** | แนะนำให้ build เอง กราบเลย build เองเถอะ ใช้ AI ช่วยหรืออะไรก็ได้แต่ช่วย build เองเถอะ ขอร้อง แต่ถ้าขี้เกียจจริงๆ `sudo pacman -S waydroid` แต่จะได้แค่ android 13, เลือกเอา|
 
-## Relock bootloader
+## อยาก relock bootloader หรอ?
 
 อยากจะบอกว่า **อย่าหาทำ** นอกจากว่าถ้าคิดแล้วว่าอยากล็อค ด้วยเหตุผลอะไร 108 ก็แล้วแต่ แต่ถ้าคิดจะล็อค คุณมาถูกทางแล้ว ไกด์นี้จะบอกวิธีว่าจะล็อคยังไงไม่ให้เสียเวลาโหลดไฟล์ EDL
 
 แท็บเล็ตนี้ใช้ [AVBv2](https://android.googlesource.com/platform/external/avb/+/master/README.md) คู่กับ avb-custom-keys
 
-**Requirements**
+**ต้องการอะไรบ้าง**
 
 - ความสามารถในการอ่านเกิน 7 บรรทัด
 - ต้องรู้ว่า build AOSP ยังไง
 - เข้าใจว่า AVBv2 มันทำงานยังไง
 - ต้องรู้ว่าจะ sign images ด้วย private key ตัวเองยังไง
 
-**Warning**
+**เตือนตั้งที่ 1**
 
 - ZUI ไม่รองรับทุกกรณี ถ้าล็อค รับผิดชอบตัวเอง
 - **แบ็คอัพ** sn.img, persist.img and oemowninfo.img ก่อน (สามอันนี้สำคัญมาก อันนึงเป็น serial number ใช้คู่กับ zui + restore tool, อันนึงเป็น calibration แทบจะทุกอย่าง อีกอัน ไม่รู้แบ็คอัพไว้ทำไม แต่มันบอกรายละเอียดเครื่อง) ถ้ามันพัง หรือหาย ถือว่าเตือนแล้ว
@@ -96,9 +98,9 @@
 - แนะนำให้ใช้ LineageOS แต่ อยากใช้อะไรก็ใช้ Evox, pixelos หรือเชี่ยไรก็ได้ ขอแค่เป็น AOSP พอ 
 - ถ้ามีแพลนจะทำ [armada os](https://github.com/armada-os/armada), หรือ distro เจ้าไหนที่ต้องดัดแปลง abl **ห้ามล็อคเด็ดขาด**
 - ล็อค bootloader ถือว่าข้อมูลของท่านจะหายไปเหมือนเวลาที่เขาหมดรัก เพราะงั้นแบ็คอัพก่อน
-- (ROW) ถ้าใช้เฟิร์มแวร์ที่ใหม่กว่า 17.0.339 **อย่า** relock bootloader (AvbRSAPublicKey ที่ฝังมาใน ABL มันเสี่ยงเกินที่จะล็อค bootloader, [Source](https://miner7222.github.io/ltbox/en/index.html#supported-devices)), PRC? ยินดีด้วย แต่ยากกว่านิดนึง
+- (ROW) ถ้าใช้เฟิร์มแวร์ที่ใหม่กว่า 17.0.339 ล็อคได้ แต่ระวังหน่อย (AvbRSAPublicKey ที่ฝังมาใน ABL มันเสี่ยงเกินที่จะล็อค bootloader), [Source](https://miner7222.github.io/ltbox/en/index.html#supported-devices)), PRC? ยินดีด้วย แต่ยากกว่านิดนึง
 
-### Procedure (Android side)
+### ขั้นตอน (ฝั่ง Android)
 - **เตือนครั้งสุดท้าย คิดให้ดีก่อนจะ relock เพราะมันวุ่นวาย**
 - **ไกด์นี้ไม่สอนอะไรทั้งนั้น เพราะถือว่ารู้เรื่องเกี่ยวกับ android ระดับหนึ่ง**
 - **ไกด์นี้ cover ทั้ง linux only, android/linux**
@@ -151,7 +153,7 @@ BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 
 5. ถ้าบู๊ตแล้ว, แกะ `avb_pkmd.bin` ออกมาจาก `avb.pem` (ไม่งั้นก็ใช้ `sign-avb.py` แทนเพราะมันจะจัดการให้), แล้วเก็บไว้ไหนสักที่ เพราะมันต้องใช้
 
-### Procedure (Linux side)
+### ขั้นตอน (ฝั่ง Linux)
 
 1. เช็คเป้า partition ก่อนด้วยคำสั่งนี้
 
@@ -196,12 +198,12 @@ fastboot flash vbmeta_b vbmeta_b.img
 
 5. พิมพ์ `fastboot flashing lock`, ถ้า relock สำเร็จ, จะต้องโชว์ `ID:` แมตช์กับ `sha256sum` จาก `avb_pkmd.bin`
 
-### How to switch slots while bootloader is locked
+### จะเปลี่ยน slots ยังไงถ้า bootloader มัน locked
 
 - บน linux, พิมพ์ `sudo asphalt-slot reboot a` (ส่วนพวก tiling bro ทั้งหลาย, quickshell ช่วยได้)
 - บน android, พิมพ์ `bootctl set-active-boot-slot 1 && reboot` ไม่ก็ `service call android.hardware.boot.IBootControl/default 9 i32 1 && reboot` (ต้องใช้ root, เพราะงั้นให้บิลด์ `userdebug` เพราะมี adb root รองรับ (ไม่ใช่ทุกรอม), ไม่งั้นก็ magisk/ksu แต่ `boot` ต้อง signed ด้วย `avb.pem` เดียวกัน และใช้ `Flags: 0` AVB จะได้ไม่สะดุดขาตัวเอง)
 
-### How to update linux kernel without unlocking
+### แล้วอัพเดต linux kernel ยังไงถ้าไม่อยาก unlocking
 
 1. แค่รัน `sign-avb.py` ใหม่ทุกครั้งที่บิลด์ kernel รันในโฟลเดอร์ `flash/` ด้วยคำสั่งเดิมๆอย่าง `--key` กับ `--rollback-index` (`>=` current)
 2. เช็ค `SHA256SUMS`, แล้ว flash บน linux ด้วยคำสั่งนี้:
@@ -217,14 +219,14 @@ sudo dd if=dtbo.img      of=/dev/disk/by-partlabel/dtbo_b        bs=1M conv=fsyn
 
 ปล: ถ้ามึงพลาด แต่ยังเข้า recovery ได้, ใช้ `make-recovery-zips.py` (signed ด้วย `releasekey.x509.pem` + `releasekey.pk8`, แล้ว flashed ผ่าน microSD/OTG in AOSP Recovery) ถือว่าเป็นตัวกู้ความฉิบหาย, ถ้าฉิบหายไปมากกว่านั้น... QFIL ไม่ก็ Software Fix.
 
-## Dual booting
+## อยาก Dualboot?
 
 ทำได้ แต่อย่าหาทำจะดีกว่า แต่ก็นะ ใครห้าม แต่มันมีเงื่อนไขอยู่
 
 - ถ้าใช้ ZUI* ต้องใช้ slot B เท่านั้น เพราะ ZUI จะใช้ slot A เป็นหลัก
 - ถ้าอยาก boot ไป os อื่น (พวก unixnu หรือ windows ผ่าน mu-silicium) แนะนำให้ถาม AI หาวิธี boot ผ่าน sdcard จะดีกว่า
 
-## How does it works?
+## มันยังไง ทำไมมันทำได้?
 
 1. ZUI มันไม่เหมือนหวย มันลงล็อคที่ slot A เลย (ถ้าอิงตาม rawprogram.xml มันเช็คแค่ start/end sectors)
 
@@ -235,18 +237,18 @@ sudo dd if=dtbo.img      of=/dev/disk/by-partlabel/dtbo_b        bs=1M conv=fsyn
 Notes:
 1. บางเคส ถ้าจะ dualboot กับรอมศูนย์ ระวัง​ EDL ถามหาเพราะบางเวอร์ชั่น lenovo bootloader มันหลอน
 
-2. ถ้าพลาด partition พัง พิมพ์ `fastboot oem edl` ใน fastboot หรือเสียบสาย usb ตรงช่องขวา (ไอที่มันเป็น 3.1) + เริ่งเสียงเพื่อเข้า EDL, แล้วใช้ QFIL (เครื่องจีน) ไม่ก็ lenovo software fix (เครื่องที่ไม่ใช่เครื่องจีนและญี่ปุ่น)
+2. ถ้าพลาด partition พัง พิมพ์ `fastboot oem edl` ใน fastboot หรือเสียบสาย usb ตรงช่องขวา (ไอที่มันเป็น 3.1) + เร่งเสียงเพื่อเข้า EDL, แล้วใช้ QFIL (เครื่องจีน) ไม่ก็ lenovo software fix (เครื่องที่ไม่ใช่เครื่องจีนและญี่ปุ่น)
 
 3. ถ้า restore แล้วอยาก relock เช็คว่า slot A/B มันเป็น ZUI หรือเปล่า เพราะมันมีเคสที่มัน flash แค่ slot เดียว เช็คก่อน relock นะเว้ย เดี๋ยวฉิบหาย
 
 4. **หวังว่าจะไม่มีใคร modify ABL นะ หวังว่า อย่าทำเชียว**
 
-## Issues report and AI policy
+## สำหรับพวก AI bros
 
 - ข้าพเจ้า **ไม่** แคร์ว่าท่านจะเป็น AI bro, เพราะอันนั้นมันเป็นโปรเจคส่วนตัว.
 - แต่ถ้ามึงเขียน issues หรือเปิด PR โดยใช้ AI แล้วไม่เทสมาก่อน ตอบคำถามข้าพเจ้าไม่ได้ หรือมึงให้ AI เปิด PR/issues ข้าพเจ้า **ขอปิด PR/Issues นั้นๆ โดยไม่อ่านแม้แค่บรรทัดเดียว** 
 
-## License
+## ลิขสิทธิ์
 โค้ดที่ใส่เพิ่มมาทั้งหมดถือลิขสิทธิ์แบบ GPL-2.0-only, นอกจากจะโน๊ตไว้.
 ดูที่ LICENSE สำหรับลิขสิทธิ์ GPL-2.0 แบบเต็ม.
 
