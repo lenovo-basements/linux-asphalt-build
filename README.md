@@ -59,6 +59,7 @@ Android stays on slot A/B, so you can always go back.
 | **HDR (Internal)** | Internal panel HDR is now supported (require dummy EDID for each WMs) |
 | **Stylus** | AP500U / AP501U (`Picasso`). initial support is now on kernel, basic functions is bundled on rootfs, for advanced stylus usage, [asphalt-pen-service](https://github.com/lenovo-basements/asphalt-pen-service) (using osu!lazer for benchmarks, latency is enough to clear 7⭑ maps) |
 | **Gestures** | `DT2W` for touch screen / `pen_mode`, `game_mode`, `panel orientation` for pen are now implemented. |
+| **qseecom** | oh boy, see [qseecom](/docs/qseecom.md)|
 
 ## What doesn’t work
 

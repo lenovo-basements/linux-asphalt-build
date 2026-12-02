@@ -19,6 +19,7 @@ system `pacman -U out/*.pkg.tar.*` updates them.
 | `libcamera` | Arch's libcamera + sensor helpers (below) | Arch PKGBUILD + patches |
 | `asphalt-slot` | **opt-in**: switch the A/B slot from Linux (power menu "To Android") | this repo |
 | `asphalt-face` | **opt-in**: 2D face unlock for the asphalt-shell lock screen (`asphalt-face enroll`); a photo can fool it | this repo + opencv_zoo models (hyprland (or with greeter) only)|
+| `asphalt-qtee-luks` | **opt-in**: hardware-bound LUKS2 key derivation via QTEE `CVMDeviceUniqueKey` (`/dev/tee0`) | this repo + pinned `qualcomm/quic-teec` |
 
 Build them all on aarch64 Arch Linux ARM (the tablet, or a clean ALARM chroot) as root:
 

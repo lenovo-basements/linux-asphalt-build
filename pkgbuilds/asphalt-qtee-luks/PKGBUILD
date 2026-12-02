@@ -1,0 +1,34 @@
+# Opt-in: derive hardware-bound LUKS2 keys via QTEE CVMDeviceUniqueKey (/dev/tee0).
+# build-packages.sh builds it only when named and leaves it in out/opt-in/.
+
+pkgname=asphalt-qtee-luks
+pkgver=1
+pkgrel=1
+pkgdesc="Derive hardware-bound LUKS2 keys via Qualcomm QTEE (/dev/tee0) on asphalt"
+arch=(aarch64)
+license=(BSD-3-Clause)
+depends=(openssl libcbor)
+makedepends=(cmake git)
+source=(
+  "quic-teec::git+https://github.com/qualcomm/quic-teec.git#commit=736419e25a2036aac3292a10a93e394a90750ca3"
+  "qtee-luks-key.c"
+)
+sha256sums=(SKIP SKIP)
+
+build() {
+  cmake -S "$srcdir/quic-teec" -B "$srcdir/quic-teec-build" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_UNITTEST=OFF
+  cmake --build "$srcdir/quic-teec-build" -j"$(nproc)"
+
+  gcc ${CFLAGS:-} ${LDFLAGS:-} -O2 -Wall -Wextra -Werror \
+    -I"$srcdir/quic-teec/libqcomtee/include" \
+    "$srcdir/qtee-luks-key.c" \
+    "$srcdir/quic-teec-build/libqcomtee/libqcomtee.a" \
+    -lcbor -lcrypto -lpthread \
+    -o "$srcdir/qtee-luks-key"
+}
+
+package() {
+  install -Dm755 "$srcdir/qtee-luks-key" -t "$pkgdir/usr/bin/"
+}

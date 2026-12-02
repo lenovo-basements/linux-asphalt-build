@@ -58,6 +58,7 @@
 | **ระบบความร้อน** | ใช้ได้ เล่นเกมได้อยู่ มี power profiles แถมไปให้, ADC thermistor มี 8 ตัว ใส่มาให้แล้วเอาไว้เช็คความร้อนต่อจุด (`pmk8350_die_temp`, `pm8350_die_temp`, `pm8350_msm_therm`, `pm8350_cam_flash_therm`, `pm8350_hot_pocket_therm`, `pm8350_wide_rfc_therm`, `pm8350_chg_therm2`, `pm8350_usb1_conn_ts_ntc`,) ถามว่าแม่นมั้ย มันก็พอวัดเบื้องต้นได้อะ (อย่าง `pm8350_chg_therm2` ใน mainline มัน 38.3 °C ต่างจาก zui ที่บอกราวๆ 37.8 °C เพราะงั้นไว้เช็คเบื้องต้นดีกว่า) |
 | **สไตลัส** | AP500U / AP501U (Picasso). ใส่มาแล้ว เบื้องต้นใส่มาแล้ว แต่ถ้าอยากได้ของดี เชิญ [asphalt-pen-service](https://github.com/lenovo-basements/asphalt-pen-service) เทสเคลียร์แมพ 7 ดาวใน osu!lazer |
 | **Gestures** | ใส่มาหมดละ ทั้ง `DT2W`, `pen_mode`, `game_mode`, `panel orientation` |
+| **qseecom** | อืม, จะว่าไงดี [ไปอ่านต่อในนี้ละกัน](/docs/qseecom.md)|
 
 ## อะไรที่แม่งพังเหมือนอนาคตบ้าง
 
