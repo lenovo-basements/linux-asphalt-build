@@ -78,31 +78,6 @@ Android stays on slot A/B, so you can always go back.
 | **Persist** | healthy persist partition is required for hardware functional on mainline linux, **DO NOT** boot this rootfs if your persist is corrupted, or broken, if you're on zui **ALWAYS** backup clean persist, you **CAN'T** borrow it from someone else (sure corrupted persist can still boots, but i won't **guarantee** hardware functionally) |
 | **Waydroid** | I highly, highly recommend to compile it yourself if you want to run waydroid on linux, however, if you really want to use the quick way, `sudo pacman -S wayland` still works. |
 
-## Relock bootloader
-
-I highly, highly **not recommend** you to do this or follow this section, however if you think it's good idea to relock bootloader (which giving you zero benefit), then i won't stop you.
-
-this tablet uses [AVBv2](https://android.googlesource.com/platform/external/avb/+/master/README.md) with avb-custom-keys support
-
-**Requirements**
-
-- ability to read and think carefully
-- Actual knowledge of AOSP build systems
-- Understand how AVBv2 works
-- Know How to sign images with your own private key
-
-**Warning**
-
-- ZUI is **NOT** support for relock bootloader, don't even dare trying it
-- **BACKUP** sn.img, persist.img and oemowninfo.img first (these 3 images are very important, one is serial number information (if it gone, you're fucked) persist contain sensors calibration and others data, third is device info, but better backup at first place). if thing went wrong, i'll take 0 responsible.
-- once you do this, you **must** sign images everytime you update kernel, are you sure you want to do this?
-- LineageOS is recommend target to relock bootloader, however, just pick whatever AOSP you like (PixelOS, EvolutionX or whatever.)
-- if you're using [armada os](https://github.com/armada-os/armada), or any distro that require to modified ABL **DO NOT** relock the bootloader
-- Relock bootloader will make your data disappear like a magic, backup first
-- if you're using ROW and any firmware that newer than 17.0.339 **DO NOT** relock the bootloader (AvbRSAPublicKey embedded in ABL make it risker to relock bootloader, [Source](https://miner7222.github.io/ltbox/en/index.html#supported-devices)), PRC? congratulations. you can relock pretty much almost all firmware versions
-
-TO-DO, i didn't want some users report with bricked tablet, the relock document will fully write once i done with pen bringup
-
 ## Dual booting
 
 doable, with some caveats.
