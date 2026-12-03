@@ -1,0 +1,25 @@
+# Opt-in: hardware-enforced Gatekeeper PIN throttling backed by keymaster64 + UFS RPMB.
+# build-packages.sh builds it only when named and leaves it in out/opt-in/.
+
+pkgname=asphalt-gatekeeper
+pkgver=1
+pkgrel=1
+pkgdesc="Hardware-enforced Gatekeeper PIN throttling via keymaster64 + UFS RPMB on asphalt"
+arch=(aarch64)
+license=(GPL-2.0-only)
+depends=(libcbor)
+source=("asphalt-gatekeeper.c")
+sha256sums=(SKIP)
+
+build() {
+  gcc ${CFLAGS:-} ${LDFLAGS:-} -O2 -Wall -Wextra -Werror \
+    "$srcdir/asphalt-gatekeeper.c" \
+    -lcbor \
+    -o "$srcdir/asphalt-gatekeeper"
+}
+
+package() {
+  install -Dm755 "$srcdir/asphalt-gatekeeper" -t "$pkgdir/usr/bin/"
+  install -Dm644 "$startdir/qseecom_lite/qseecom_lite.c" "$startdir/qseecom_lite/Makefile" \
+    -t "$pkgdir/usr/src/qseecom_lite-$pkgver/"
+}
