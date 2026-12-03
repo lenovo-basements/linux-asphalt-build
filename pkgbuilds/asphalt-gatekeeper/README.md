@@ -44,7 +44,7 @@ sudo asphalt-gatekeeper delete-user
 
 Have your screen-locker / boot unlocker verify the PIN first with `asphalt-gatekeeper verify --handle ...` (enforcing hardware RPMB rate-limiting), and only pass the PIN to `qtee-luks-key` once Gatekeeper returns `0` (`OK`). Gatekeeper's PIN can be short (6–8 digits) while UFS RPMB caps brute force, whereas `qtee-luks-key` keeps disk keys offline-bound to `CVMDeviceUniqueKey`.
 
-## Android Slot A Isolation
+## Android Isolation
 
 - Always uses non-zero `--uid` (default `0x4C494E58`, refusing `0`).
 - Never calls `GK_NEW_DELETE_ALL_USERS` (only per-UID `GK_NEW_DELETE_USER`).
