@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+/dts-v1/;
+/plugin/;
+
+/*
+ * PRC use HI1339 as main camera module
+ */
+
+&cci0_i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	camera@36 {
+		reg = <0x36>;
+		status = "disabled";
+	};
+
+	camera@20 {
+		compatible = "hynix,hi1339";
+		reg = <0x20>;
+		lens-focus = <&main_camera_lens>;
+		orientation = <1>;
+		rotation = <270>;
+
+		clocks = <&camcc 76>;
+		assigned-clocks = <&camcc 76>;
+		assigned-clock-rates = <24000000>;
+
+		power-domains = <&camcc 8>;
+
+		reset-gpios = <&tlmm 25 1>;
+
+		dovdd-supply = <&camera_ldo_dovdd>;
+		avdd-supply = <&cam_avdd_main>;
+		dvdd-supply = <&cam_dvdd_main>;
+
+		port {
+			hi1339_out: endpoint {
+				link-frequencies = /bits/ 64 <720000000 312000000>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&camss_csiphy0_ep>;
+			};
+		};
+	};
+};
+
+&camss_csiphy0_ep {
+	remote-endpoint = <&hi1339_out>;
+};

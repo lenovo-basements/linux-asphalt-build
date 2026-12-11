@@ -244,6 +244,7 @@ The last lines of a good build are `BUILD-OK <release>` and `PACKAGE-OK <dir>`.
 | `--baseline` | Instead of `--busybox`: [repackage a known-good boot image pair](#repackaging-a-baseline-optional). |
 | `--localversion` | Optional `CONFIG_LOCALVERSION`. Use a new one per experiment so its modules don't overwrite the running kernel's. |
 | `--fragment` | Allow to make fragment config to merge with main kernel config, for experimenting or improving the kernel without need to modify kernel config, Values that did not survive are listed in `<artifacts>/fragments/not-applied.txt`. |
+| `--rear-camera` | Rear main camera DTB variant: `ov13b10` (default, ROW) or `hi1339` (applies `scripts/kernel/asphalt-camera-hi1339.dtso` for PRC / Hi-1339 units). |
 | `--allow-compatible` | `--baseline` only. The exact root compatible packaging accepts although it differs from the baseline (space-separated). Defaults to the asphalt ROW list, rename. msm-id, board-id and region_country always have to match. |
 | `--firmware-dir` | asphalt-firmware checkout (default: next to linux-asphalt-build). The boot ramdisk firmware comes from here. With `--baseline`: if the baseline ramdisk still uses `qcom/lenovo/tb320fc`, packaging renames those paths to `qcom/lenovo/asphalt` and checks the renamed files against this checkout. If the ramdisk already uses the new paths, the rename is skipped. |
 | `-j` | Parallel jobs (default: all CPUs). |

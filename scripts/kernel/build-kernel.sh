@@ -3,6 +3,7 @@
 #
 #   scripts/kernel/build-kernel.sh --src ~/linux --busybox ~/busybox \
 #       --out /tmp/asphalt-build --artifacts ./out [--localversion -asphalt] \
+#       [--rear-camera ov13b10|hi1339] \
 #       [--fragment scripts/kernel/asphalt.config ...] [--defconfig y700.config]
 #
 # Packaging: with --busybox (static aarch64), make-boot.py builds boot.img +
@@ -15,8 +16,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SRC="" OUT="" ART="" BASELINE="" BUSYBOX="" LOCALVERSION="" JOBS="" DEFCONFIG=""
+SRC="" OUT="" ART="" BASELINE="" BUSYBOX="" LOCALVERSION="" JOBS="" DEFCONFIG="" REAR_CAMERA="ov13b10"
 FRAGMENTS=()
+EXTRA_DTSOS=()
 DTB_NAME=sm8475-lenovo-asphalt-row
 # root compatible differs from it on purpose. package-boot.py accepts exactly this
 # list (msm-id/board-id/region_country stay pinned); --allow-compatible overrides.
@@ -38,6 +40,7 @@ while [[ $# -gt 0 ]]; do
         --localversion) LOCALVERSION="$2"; shift 2 ;;
         --defconfig) DEFCONFIG="$2"; shift 2 ;;
         --fragment) FRAGMENTS+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2 ;;
+        --rear-camera) REAR_CAMERA="$2"; shift 2 ;;
         --allow-compatible) ALLOW_COMPATIBLE="$2"; shift 2 ;;
         --firmware-dir) FIRMWARE_DIR="$2"; shift 2 ;;
         -j|--jobs) JOBS="$2"; shift 2 ;;
@@ -46,6 +49,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 [[ -n "$SRC" && -n "$OUT" && -n "$ART" ]] || usage 1
+case "$REAR_CAMERA" in
+    ov13b10) ;;
+    hi1339) EXTRA_DTSOS+=("$HERE/asphalt-camera-hi1339.dtso") ;;
+    *) echo "unknown --rear-camera '$REAR_CAMERA' (expected ov13b10 or hi1339)" >&2; exit 1 ;;
+esac
 if [[ -n "$BASELINE" && -n "$BUSYBOX" ]]; then
     echo "pass --busybox (build from scratch) or --baseline (repackage), not both" >&2
     exit 1
@@ -138,7 +146,7 @@ cp "$OUT/arch/arm64/boot/Image" "$OUT/arch/arm64/boot/dts/qcom/$DTB_NAME.dtb" \
    "$OUT/include/config/kernel.release" "$ART/"
 cp "$OUT/.config" "$ART/kernel.config"
 DTC="$OUT/scripts/dtc/dtc" FDTOVERLAY="$OUT/scripts/dtc/fdtoverlay" \
-    "$HERE/apply-abl.sh" "$ART/$DTB_NAME.dtb" "$ART/$DTB_NAME-abl.dtb"
+    "$HERE/apply-abl.sh" "$ART/$DTB_NAME.dtb" "$ART/$DTB_NAME-abl.dtb" ${EXTRA_DTSOS[@]+"${EXTRA_DTSOS[@]}"}
 
 MOD_STAGE="$(mktemp -d "${TMPDIR:-/tmp}/asphalt-modules.XXXXXX")"
 trap 'rm -rf "$MOD_STAGE"' EXIT
